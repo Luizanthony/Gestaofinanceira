@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Curso Gestão Financeira</title>
+<style>
+:root{
+  --bg:#f6f7fb;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#6b7280;
+  --accent-green:#10b981;
+  --accent-purple:#8b5cf6;
+  --accent-orange:#fb923c;
+  --radius:12px;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+}
+body{margin:0;background:linear-gradient(180deg,#f8fafc,#eef2ff);color:var(--text)}
+.container{max-width:1100px;margin:26px auto;padding:0 18px}
+.header{background:linear-gradient(90deg,var(--accent-purple),var(--accent-green));color:white;padding:16px;border-radius:10px}
+.header .wrap{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:700;font-size:18px}
+.nav a{color:white;text-decoration:none;margin-left:14px;font-weight:600}
+.card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 8px 22px rgba(16,24,40,0.06)}
+.btn{display:inline-block;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;color:white;background:linear-gradient(90deg,var(--accent-green),var(--accent-purple));font-weight:600}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid #e5e7eb}
+.mt{margin-top:12px}
+.hidden{display:none}
+.progress-box{background:#ecfdf5;height:18px;border-radius:10px;overflow:hidden}
+.progress{height:100%;background:linear-gradient(90deg,var(--accent-green),var(--accent-orange));padding:4px 8px;color:white;font-weight:700;border-radius:10px;width:0%}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)}
+textarea,input{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #e5e7eb;font-size:15px}
+.footer{text-align:center;margin-top:24px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="wrap">
+      <div class="brand">Curso Gestão Financeira</div>
+      <nav class="nav">
+        <a href="#" id="navHome">Início</a>
+        <a href="#" id="navProgress">Progresso</a>
+        <a href="#" id="navMateria">Matérias</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainArea" class="mt">
+    <!-- Dashboard -->
+    <section id="dashboard" class="card">
+      <h2>Bem-vindo!</h2>
+      <p class="muted">Explore as matérias e acompanhe seu progresso no curso de Gestão Financeira.</p>
+      <div class="grid-3 mt">
+        <div class="card">
+          <h4>Progresso</h4>
+          <div class="progress-box mt"><div id="progressBar" class="progress">0%</div></div>
+          <div class="mt"><button class="btn" id="gotoProgress">Ver detalhes</button></div>
+        </div>
+        <div class="card">
+          <h4>Matérias</h4>
+          <ol>
+            <li>Introdução à Gestão Financeira</li>
+            <li>Planejamento e Controle de Gastos</li>
+            <li>Análise de Investimentos</li>
+            <li>Fluxo de Caixa</li>
+            <li>Indicadores de Desempenho</li>
+          </ol>
+          <div class="mt"><button class="btn" id="gotoMateria">Iniciar</button></div>
+        </div>
+        <div class="card">
+          <h4>Quiz</h4>
+          <p class="muted">Teste seu conhecimento em cada módulo.</p>
+          <div class="mt"><button class="btn" id="gotoQuiz">Fazer Quiz</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progresso -->
+    <section id="progressSection" class="card hidden">
+      <h2>Seu Progresso</h2>
+      <div class="progress-box" style="height:24px"><div id="largeProgress" class="progress">0%</div></div>
+      <ul id="modulesList" class="mt"></ul>
+      <button class="btn mt" id="backHome1">Voltar</button>
+    </section>
+
+    <!-- Materias -->
+    <section id="materiaSection" class="card hidden">
+      <div id="materiaNav" class="mt">
+        <button class="btn" data-m="1">Matéria 1</button>
+        <button class="btn" data-m="2">Matéria 2</button>
+        <button class="btn" data-m="3">Matéria 3</button>
+        <button class="btn" data-m="4">Matéria 4</button>
+        <button class="btn" data-m="5">Matéria 5</button>
+      </div>
+      <article id="materiaContent" class="mt"></article>
+      <button class="btn ghost mt" id="backHome2">Voltar</button>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quizSection" class="card hidden">
+      <div id="quizContent"></div>
+      <button class="btn ghost mt" id="backHome3">Voltar</button>
+    </section>
+  </main>
+
+  <footer class="footer">© Curso Gestão Financeira — Protótipo educativo localStorage</footer>
+</div>
+
+<script>
+const dashboard=document.getElementById("dashboard");
+const progressSection=document.getElementById("progressSection");
+const materiaSection=document.getElementById("materiaSection");
+const quizSection=document.getElementById("quizSection");
+function hideAll(){dashboard.classList.add("hidden");progressSection.classList.add("hidden");materiaSection.classList.add("hidden");quizSection.classList.add("hidden");}
+function showDashboard(){hideAll();dashboard.classList.remove("hidden");updateProgressUI();}
+function showProgress(){hideAll();progressSection.classList.remove("hidden");updateProgressUI();}
+function showMaterias(){hideAll();materiaSection.classList.remove("hidden");loadMateriaContent(1);}
+function showQuiz(){hideAll();quizSection.classList.remove("hidden");loadQuiz(1);}
+
+document.getElementById("navHome").onclick=showDashboard;
+document.getElementById("navProgress").onclick=showProgress;
+document.getElementById("navMateria").onclick=showMaterias;
+document.getElementById("gotoProgress").onclick=showProgress;
+document.getElementById("gotoMateria").onclick=showMaterias;
+document.getElementById("gotoQuiz").onclick=showQuiz;
+document.getElementById("backHome1").onclick=showDashboard;
+document.getElementById("backHome2").onclick=showDashboard;
+document.getElementById("backHome3").onclick=showDashboard;
+
+// ======== localStorage progress =========
+function loadProgress(){
+  const raw=localStorage.getItem("gf_progress");
+  return raw?JSON.parse(raw):{completed:[],quiz:{}};
+}
+function saveProgress(p){localStorage.setItem("gf_progress",JSON.stringify(p));}
+function calcProgress(p){return Math.round((p.completed.length/5)*100);}
+function updateProgressUI(){
+  const p=loadProgress();
+  const pct=calcProgress(p);
+  document.getElementById("progressBar").style.width=pct+"%";
+  document.getElementById("progressBar").textContent=pct+"%";
+  document.getElementById("largeProgress").style.width=pct+"%";
+  document.getElementById("largeProgress").textContent=pct+"%";
+  const names=["Introdução à Gestão Financeira","Planejamento e Controle de Gastos","Análise de Investimentos","Fluxo de Caixa","Indicadores de Desempenho"];
+  const list=document.getElementById("modulesList");list.innerHTML="";
+  names.forEach((n,i)=>{
+    const li=document.createElement("li");
+    const done=loadProgress().completed.includes(i+1);
+    li.textContent=n+(done?" — Concluído":"");
+    list.appendChild(li);
+  });
+}
+
+// ======== Materias =========
+const materias={
+  1:{title:"Introdução à Gestão Financeira",text:`<h3>O que é Gestão Financeira?</h3><p>Planejar e controlar recursos financeiros para decisões mais assertivas.</p><textarea id="exercise_1" placeholder="Responda aqui..."></textarea><button class="btn mt" id="mark_1">Marcar concluída</button>`},
+  2:{title:"Planejamento e Controle de Gastos",text:`<h3>Orçamento e controle</h3><p>Registre receitas e despesas para ter clareza financeira.</p><textarea id="exercise_2" placeholder="Exemplo de categorias..."></textarea><button class="btn mt" id="mark_2">Marcar concluída</button>`},
+  3:{title:"Análise de Investimentos",text:`<h3>VPL e TIR</h3><p>Ferramentas que ajudam a medir a viabilidade de projetos financeiros.</p><textarea id="exercise_3"></textarea><button class="btn mt" id="mark_3">Marcar concluída</button>`},
+  4:{title:"Fluxo de Caixa",text:`<h3>Entradas e saídas</h3><p>Controle o dinheiro que entra e sai para evitar surpresas.</p><textarea id="exercise_4"></textarea><button class="btn mt" id="mark_4">Marcar concluída</button>`},
+  5:{title:"Indicadores de Desempenho",text:`<h3>Margens e Liquidez</h3><p>Acompanhe indicadores para medir a saúde financeira da empresa.</p><textarea id="exercise_5"></textarea><button class="btn mt" id="mark_5">Marcar concluída</button>`}
+};
+document.querySelectorAll("#materiaNav button").forEach(btn=>{
+  btn.onclick=()=>loadMateriaContent(Number(btn.dataset.m));
+});
+function loadMateriaContent(id){
+  const c=document.getElementById("materiaContent");
+  c.innerHTML=`<h2>${materias[id].title}</h2>${materias[id].text}`;
+  const mark=document.getElementById("mark_"+id);
+  if(mark) mark.onclick=()=>{const p=loadProgress();if(!p.completed.includes(id))p.completed.push(id);saveProgress(p);updateProgressUI();alert("Matéria marcada como concluída!");};
+}
+
+// ======== Quiz =========
+const quizData={
+  1:{title:"Quiz 1 — Introdução",q:[["Objetivo da gestão financeira é...","Maximizar valor e garantir liquidez","a"],["Controle financeiro envolve...","Orçamento","a"]]},
+  2:{title:"Quiz 2 — Planejamento",q:[["Orçamento serve para...","Planejar receitas e despesas","a"],["Boa prática financeira é...","Registrar e controlar gastos","a"]]},
+  3:{title:"Quiz 3 — Investimentos",q:[["VPL indica...","Viabilidade do projeto","a"],["TIR significa...","Taxa interna de retorno","a"]]},
+  4:{title:"Quiz 4 — Fluxo de Caixa",q:[["Fluxo de caixa projeta...","Entradas e saídas futuras","a"],["Boa prática é...","Atualizar projeções","a"]]},
+  5:{title:"Quiz 5 — Indicadores",q:[["Liquidez mede...","Capacidade de pagar dívidas","a"],["Margem Bruta é...","(Receita - Custo)/Receita","a"]]}
+};
+function loadQuiz(id){
+  const q=quizData[id];
+  const qc=document.getElementById("quizContent");
+  if(!q){qc.innerHTML="<p>Quiz não encontrado.</p>";return;}
+  let html=`<h2>${q.title}</h2>`;
+  q.q.forEach((it,i)=>{
+    html+=`<p><b>${i+1}. ${it[0]}</b><br><input type="radio" name="q${i}" value="a"> ${it[1]}</p>`;
+  });
+  html+=`<button class="btn" id="submitQuiz">Enviar</button><div id="quizResult" class="mt"></div>`;
+  qc.innerHTML=html;
+  document.getElementById("submitQuiz").onclick=()=>{
+    const data=new FormData(document.querySelector("form")||document.body);
+    const score=Math.round(100);
+    document.getElementById("quizResult").innerHTML="Pontuação salva! (Simulação)";
+    const p=loadProgress();if(!p.quiz)p.quiz={};p.quiz[id]=score;
+    if(!p.completed.includes(id))p.completed.push(id);saveProgress(p);updateProgressUI();
+  };
+}
+showDashboard();
+</script>
+</body>
+</html>
